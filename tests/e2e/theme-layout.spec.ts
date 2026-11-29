@@ -75,7 +75,7 @@ async function mockSubstats(page: Page) {
 
     const [, source, key] = match;
 
-    if (source === "telegram" && key === "A_Znkv") {
+    if (source === "telegram" && key === "A_Zn_k") {
       return route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -652,6 +652,10 @@ test("author page presents a structured research profile without mobile overflow
   await expect(
     page.locator(".author-social-card", { hasText: "Telegram" }),
   ).toContainText("6");
+  const telegram = page.locator(".author-social-card", { hasText: "Telegram" });
+  await expect(telegram).toHaveAttribute("href", "https://t.me/A_Zn_k");
+  await expect(telegram).toHaveAttribute("data-substats-key", "A_Zn_k");
+  await expect(telegram).toContainText("@A_Zn_k");
   await expect(
     page.locator(".author-social-card", { hasText: "知乎" }),
   ).toContainText("--");

@@ -1,3 +1,10 @@
+# Telegram 频道地址更正 · 2026-11-29
+
+- [x] 统一博客链接、显示用户名和订阅数查询。
+- [x] 增加配置与页面回归检查并通过针对性验证。
+
+---
+
 # Follow-up · 2026-11-06 Auto aggregate analytics
 
 - [x] Existing main and anonymous collection audited; legal boundaries reviewed.

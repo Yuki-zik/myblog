@@ -154,13 +154,13 @@ export const SITE_AUTHOR_PROFILE: SiteAuthorProfile = {
     {
       id: "telegram",
       label: "Telegram",
-      href: "https://t.me/A_Znkv",
-      description: "@A_Znkv",
+      href: "https://t.me/A_Zn_k",
+      description: "@A_Zn_k",
       statValueFallback: "--",
       statLabel: "subscribers",
       substats: {
         source: "telegram",
-        key: "A_Znkv"
+        key: "A_Zn_k"
       }
     },
     {

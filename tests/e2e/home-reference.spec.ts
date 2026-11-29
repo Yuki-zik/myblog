@@ -108,7 +108,7 @@ async function mockSubstats(page: Page) {
 
     const [, source, key] = match;
 
-    if (source === "telegram" && key === "A_Znkv") {
+    if (source === "telegram" && key === "A_Zn_k") {
       return route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -141,6 +141,9 @@ test("home keeps its architectural paper legible in dark mode with header contro
   await page.addInitScript(() => window.localStorage.setItem("theme-preference", "dark"));
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto("/");
+  await expect(
+    page.locator('[data-home-reference-footer] a[aria-label="Telegram"]'),
+  ).toHaveAttribute("href", "https://t.me/A_Zn_k");
   await waitForThemeSettled(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(".theme-toggle-label")).toHaveText("深色");
