@@ -170,8 +170,18 @@ async function main() {
     fail(`index.cjs export is not a request handler (got ${typeof entry} / ${typeof walineHandler})`);
   }
 
+  // Verify Markdown + KaTeX + sub/sup rendering succeeds without loading MathJax fonts.
+  const walineRequire = createRequire(require.resolve("@waline/vercel/package.json"));
+  const { getMarkdownParser } = walineRequire("./src/service/markdown/index.js");
+  const parseMarkdown = getMarkdownParser(global.think.config("markdown"));
+  const rendered = parseMarkdown("Hello **world** $x^2 + y^2 = z^2$ H~2~O 2^10^");
+  assert.match(rendered, /<strong>world<\/strong>/, "markdown bold should render");
+  assert.match(rendered, /<math\b/, "KaTeX MathML should render inline math");
+  assert.match(rendered, /<sub>2<\/sub>/, "subscript plugin should render");
+  assert.match(rendered, /<sup>10<\/sup>/, "superscript plugin should render");
+
   // eslint-disable-next-line no-console
-  console.log("[waline-server smoke] OK: handler loads; comment query validation works; PostgreSQL connection/SQL logging is disabled.");
+  console.log("[waline-server smoke] OK: handler loads; Markdown/KaTeX renders; comment query validation works; PostgreSQL connection/SQL logging is disabled.");
 }
 
 void main();

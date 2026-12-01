@@ -12,14 +12,17 @@ const WALINE_CONFIG = {
 
 // @waline/vercel@1.41.0 loads four ESM-only @mdit markdown plugins via CommonJS
 // require(). Vercel's /opt/rust/bytecode.js loader rejects require(esm) with
-// ERR_REQUIRE_ESM, so preload them through standard dynamic import() before
-// ThinkJS initializes src/service/markdown/index.js.
+// ERR_REQUIRE_ESM, and @vercel/nft drops @mathjax/src's #default-font subpath
+// import (@mathjax/mathjax-newcm-font) at bundle time. Default to KaTeX so
+// comment LaTeX rendering works cleanly on Vercel, preload the three lightweight
+// @mdit plugins via dynamic import(), and stub @mdit/plugin-mathjax/sync unless
+// MathJax is explicitly requested.
 const ESM_MDIT_PLUGINS = [
   "@mdit/plugin-katex",
   "@mdit/plugin-sub",
   "@mdit/plugin-sup",
-  "@mdit/plugin-mathjax/sync",
 ];
+const MATHJAX_SYNC_SPECIFIER = "@mdit/plugin-mathjax/sync";
 
 let handlerPromise;
 let loadPatched = false;
@@ -40,10 +43,17 @@ function ensureLoadPatch() {
 async function initHandler() {
   if (!handlerPromise) {
     handlerPromise = (async () => {
+      process.env.MARKDOWN_TEX ||= "katex";
+      const useMathjax =
+        process.env.MARKDOWN_TEX.trim().toLowerCase() === "mathjax";
       const walineRequire = Module.createRequire(
         require.resolve("@waline/vercel/package.json")
       );
-      for (const specifier of ESM_MDIT_PLUGINS) {
+      const specifiersToPreload = useMathjax
+        ? [...ESM_MDIT_PLUGINS, MATHJAX_SYNC_SPECIFIER]
+        : ESM_MDIT_PLUGINS;
+
+      for (const specifier of specifiersToPreload) {
         if (!preloadedModules.has(specifier)) {
           const resolved = walineRequire.resolve(specifier);
           preloadedModules.set(
@@ -51,6 +61,17 @@ async function initHandler() {
             await import(pathToFileURL(resolved).href)
           );
         }
+      }
+
+      if (!useMathjax && !preloadedModules.has(MATHJAX_SYNC_SPECIFIER)) {
+        preloadedModules.set(MATHJAX_SYNC_SPECIFIER, {
+          createMathjaxInstance() {
+            throw new Error(
+              "MathJax is disabled by default on Vercel; KaTeX handles TeX rendering."
+            );
+          },
+          mathjax() {},
+        });
       }
 
       ensureLoadPatch();
