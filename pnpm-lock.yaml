@@ -24,6 +24,13 @@ overrides:
   zod@>=4.0.0 <4.6.6: 4.6.6
   undici@>=8.0.0 <8.12.2: 8.12.2
 
+packageExtensionsChecksum: sha256-rXMocFayK/JCSedxjF+C/EbN2LEcn0Ci6eiY+Be6sb8=
+
+patchedDependencies:
+  '@waline/client@3.15.0':
+    hash: 1714238f999bdec735e422839e631c62021e9ce123ee78a8b98bcbbbc777c8d4
+    path: patches/@waline__client@3.15.0.patch
+
 importers:
 
   .:
@@ -39,7 +46,7 @@ importers:
         version: 3.7.3
       '@waline/client':
         specifier: ^3.15.0
-        version: 3.15.0(typescript@5.9.3)
+        version: 3.15.0(patch_hash=1714238f999bdec735e422839e631c62021e9ce123ee78a8b98bcbbbc777c8d4)(typescript@5.9.3)
       astro:
         specifier: ^7.4.7
         version: 7.4.7(@astrojs/markdown-remark@7.3.0)(@types/node@25.3.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.0)
@@ -1547,6 +1554,9 @@ packages:
   '@types/sax@1.2.7':
     resolution: {integrity: sha512-rO73L89PJxeYM3s3pPPjiPgVVcymqU490g0YO5n5By0k2Erzj6tay/4lr1CHAAU4JyOWd1rpQ8bCf6cZfHU96A==}
 
+  '@types/trusted-types@2.0.7':
+    resolution: {integrity: sha1-usywepcLkXB986PoumiWxX6tLRE=, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/@types/trusted-types/-/trusted-types-2.0.7.tgz}
+
   '@types/unist@2.0.11':
     resolution: {integrity: sha512-CmBKiL6NNo/OqgmMn95Fk9Whlp2mtvIv+KNpQKN2F4SjvrEesubTRWGYSg+BnWZOnlCaSTU1sMpsBOzgbYhnsA==}
 
@@ -1997,6 +2007,9 @@ packages:
   domhandler@5.0.3:
     resolution: {integrity: sha1-zDhff3UfHR/GUMITdIBCVFOMfTE=, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/domhandler/-/domhandler-5.0.3.tgz}
     engines: {node: '>= 4'}
+
+  dompurify@3.5.0:
+    resolution: {integrity: sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/dompurify/-/dompurify-3.5.0.tgz}
 
   domutils@3.2.2:
     resolution: {integrity: sha1-7b/itmiwwdl8JLrw8QYrEyIhvHg=, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/domutils/-/domutils-3.2.2.tgz}
@@ -4810,6 +4823,9 @@ snapshots:
     dependencies:
       '@types/node': 25.3.0
 
+  '@types/trusted-types@2.0.7':
+    optional: true
+
   '@types/unist@2.0.11': {}
 
   '@types/unist@3.0.3': {}
@@ -4993,11 +5009,12 @@ snapshots:
 
   '@waline/api@1.1.0': {}
 
-  '@waline/client@3.15.0(typescript@5.9.3)':
+  '@waline/client@3.15.0(patch_hash=1714238f999bdec735e422839e631c62021e9ce123ee78a8b98bcbbbc777c8d4)(typescript@5.9.3)':
     dependencies:
       '@vueuse/core': 14.3.0(vue@3.5.42(typescript@5.9.3))
       '@waline/api': 1.1.0
       autosize: 6.0.1
+      dompurify: 3.5.0
       marked: 18.0.4
       marked-highlight: 2.2.4(marked@18.0.4)
       recaptcha-v3: 1.11.3
@@ -5358,6 +5375,10 @@ snapshots:
   domhandler@5.0.3:
     dependencies:
       domelementtype: 2.3.0
+
+  dompurify@3.5.0:
+    optionalDependencies:
+      '@types/trusted-types': 2.0.7
 
   domutils@3.2.2:
     dependencies:
