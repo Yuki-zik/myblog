@@ -10,7 +10,7 @@
 
 ## 目录结构
 
-- `package.json`: 固定 `@waline/vercel@1.41.0`
+- `package.json`: 固定 `@waline/vercel@1.41.0`（并在 `index.cjs` 通过动态 `import()` 预加载 4 个 ESM `@mdit/plugin-*` 插件，兼容 Vercel `/opt/rust/bytecode.js` 严格 CJS 加载器）
 - `index.cjs`: Waline server 入口
 - `vercel.json`: Vercel 路由到 Waline handler
 - `env.example`: Waline server 环境变量样例
@@ -89,7 +89,7 @@ Waline 也支持 `POSTGRES_*` 作为 `PG_*` 的别名，但建议只选一套命
 
 | 变量 | 建议值 | 说明 |
 |---|---|---|
-| `SECURE_DOMAINS` | `https://blog.example.com,https://comments.example.com` | 只允许来自博客域名和评论服务域名的请求 |
+| `SECURE_DOMAINS` | `blog.example.com,comments.example.com` | 只允许来自博客域名和评论服务域名的请求（须填纯主机名，不带 `https://` 与端口） |
 | `COMMENT_AUDIT` | `true` | 生产默认先审核，避免垃圾评论直接公开 |
 | `AKISMET_KEY` | `false` | 个人博客先关闭，避免依赖额外反垃圾服务 |
 

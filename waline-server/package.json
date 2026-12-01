@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "node node_modules/@waline/vercel/vanilla.js",
     "start": "node node_modules/@waline/vercel/vanilla.js",
-    "smoke": "node smoke.cjs"
+    "smoke": "node --no-experimental-require-module smoke.cjs"
   },
   "dependencies": {
     "@waline/vercel": "1.41.0"
@@ -41,7 +41,8 @@
       "moment@<2.31.0": "2.31.0",
       "http-cache-semantics@<=4.2.0": "4.3.0",
       "ip-address@<10.7.4": "10.7.4",
-      "follow-redirects@>=1.16.0 <1.16.2": "1.16.2"
+      "follow-redirects@>=1.16.0 <1.16.2": "1.16.2",
+      "glob@>=13.0.5 <=14.0.5": "14.0.6"
     },
     "auditConfig": {
       "ignoreGhsas": [

@@ -23,19 +23,8 @@ const { readFileSync } = require("node:fs");
 const { createRequire } = require("node:module");
 const vm = require("node:vm");
 
-async function verifyPrivateDatabaseLogging() {
-  let options;
-  const sandbox = {
-    module: { exports: {} },
-    require(name) {
-      assert.equal(name, "@waline/vercel");
-      return (config) => {
-        options = config;
-        return () => {};
-      };
-    },
-  };
-  vm.runInNewContext(readFileSync(path.join(__dirname, "index.cjs"), "utf8"), sandbox);
+async function verifyPrivateDatabaseLogging(entry) {
+  const options = entry.WALINE_CONFIG;
   assert.equal(options?.["model.postgresql.logConnect"], false, "disable PostgreSQL DSN logging");
   assert.equal(options?.["model.postgresql.logSql"], false, "disable PostgreSQL SQL-body logging");
 
@@ -131,8 +120,8 @@ process.env.PG_SSL ||= "false";
 
 async function main() {
   verifyCommentQueryValidation();
-  await verifyPrivateDatabaseLogging();
   let entry;
+  let walineHandler;
   const capturedErrors = [];
   const originalConsoleLog = console.log;
   const originalConsoleWarn = console.warn;
@@ -158,9 +147,11 @@ async function main() {
     };
 
     entry = require(path.resolve(__dirname, "index.cjs"));
+    await verifyPrivateDatabaseLogging(entry);
+    walineHandler = await entry.initHandler();
     await new Promise((resolve) => setTimeout(resolve, 500));
   } catch (error) {
-    fail("could not require ./index.cjs", error);
+    fail("could not load ./index.cjs", error);
   } finally {
     console.log = originalConsoleLog;
     console.warn = originalConsoleWarn;
@@ -169,14 +160,14 @@ async function main() {
   }
 
   const runtimeError = capturedErrors.find((message) =>
-    /could not locate the bindings file|native binding|error:/i.test(message)
+    /could not locate the bindings file|native binding|ERR_REQUIRE_ESM|error:/i.test(message)
   );
   if (runtimeError) {
     fail("Waline emitted a runtime dependency error while loading ./index.cjs", runtimeError);
   }
 
-  if (typeof entry !== "function") {
-    fail(`index.cjs export is not a request handler (got ${typeof entry})`);
+  if (typeof entry !== "function" || typeof walineHandler !== "function") {
+    fail(`index.cjs export is not a request handler (got ${typeof entry} / ${typeof walineHandler})`);
   }
 
   // eslint-disable-next-line no-console
