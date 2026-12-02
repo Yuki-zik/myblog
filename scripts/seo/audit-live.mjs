@@ -108,9 +108,44 @@ for (let i = 0; i < urls.length; i += 3) {
   }));
 }
 
+async function checkWalineHealth() {
+  const endpoint = `${ORIGIN}/_waline/api/comment?path=/posts/paragraph-anchor-design&page=1&pageSize=1`;
+  const referer = `${ORIGIN}/posts/paragraph-anchor-design`;
+
+  let allowedPayload;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(endpoint, {
+        redirect: "follow",
+        headers: { Referer: referer },
+        signal: AbortSignal.timeout(20000)
+      });
+      assert.equal(response.status, 200, `${endpoint} with valid Referer must respond HTTP 200`);
+      allowedPayload = await response.json();
+      assert.equal(allowedPayload?.errno, 0, "Waline comment readback must return errno 0");
+      assert.equal(typeof allowedPayload?.data?.count, "number", "Waline comment readback must include numeric count");
+      break;
+    } catch (error) {
+      if (attempt === 1) throw error;
+    }
+  }
+
+  const unauthenticated = await fetch(endpoint, {
+    redirect: "follow",
+    signal: AbortSignal.timeout(20000)
+  });
+  assert.equal(unauthenticated.status, 403, `${endpoint} without Referer must be rejected with HTTP 403 by SECURE_DOMAINS`);
+  return allowedPayload.data.count;
+}
+
+const walineCommentCount = process.env.SEO_AUDIT_SKIP_WALINE === "1"
+  ? null
+  : await checkWalineHealth();
+
 for (const item of issues) console.error("SEO audit failure:", item.url, item.error);
 assert.equal(issues.length, 0, "production HTML audits must pass");
 console.log("Production SEO audit passed: " + urls.length +
   " canonical multilingual pages, " + ogPaperCount +
   " papers with OG images, " + shortDescriptions +
-  " short search descriptions for editorial review.");
+  " short search descriptions for editorial review" +
+  (walineCommentCount === null ? "." : `, Waline read-only health check OK (count=${walineCommentCount}, no-Referer=403).`));

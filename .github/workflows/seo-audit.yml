@@ -2,8 +2,9 @@ name: Production SEO audit
 
 on:
   schedule:
-    # Every Tuesday 09:17 Asia/Shanghai (cron uses UTC).
-    - cron: "17 1 * * 2"
+    # Every Tuesday & Friday 09:17 Asia/Shanghai (cron uses UTC; <=4d gap keeps
+    # the read-only Waline/Supabase health check within Supabase's 7-day window).
+    - cron: "17 1 * * 2,5"
   workflow_dispatch:
 
 permissions:
