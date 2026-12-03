@@ -16,7 +16,6 @@ import HomeReferenceFooter from "../components/home/HomeReferenceFooter.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ExploreGateway from "../components/discover/ExploreGateway.astro";
 import AgentObservatoryWidget from "../components/agents/AgentObservatoryWidget.astro";
-import StravaActivity from "../components/home/StravaActivity.astro";
 import ContentDossier from "../components/discover/ContentDossier.astro";
 import PostCover from "../components/post/PostCover.astro";
 import "../styles/home-content-dossiers.css";
@@ -378,8 +377,6 @@ const homeDescription = SITE_DESCRIPTION;
       <ExploreGateway graph={buildKnowledgeGraph(posts, topics, concepts)} />
 
       <AgentObservatoryWidget />
-
-      <StravaActivity />
 
       <HomeReferenceFooter variant="full-bleed" />
     </div>

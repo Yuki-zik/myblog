@@ -138,7 +138,7 @@ test.beforeEach(async ({ page }) => {
   await mockSubstats(page);
 });
 
-test("Strava widgets and profile link are available on both home editions without mobile overflow", async ({ page }) => {
+test("Strava widgets belong on both author pages without mobile overflow", async ({ page }) => {
   const config = JSON.parse(readFileSync("vercel.json", "utf8")) as {
     headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
   };
@@ -153,12 +153,18 @@ test("Strava widgets and profile link are available on both home editions withou
   await page.route("https://www.strava.com/athletes/117278635/**", (route) =>
     route.fulfill({ status: 200, contentType: "text/html", body: "<p>Strava widget</p>" }),
   );
+  await page.addInitScript(() => window.localStorage.setItem("theme-preference", "dark"));
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["/", "/en"]) {
-    await page.goto(path);
+  for (const [homePath, authorPath] of [["/", "/author"], ["/en", "/en/author"]]) {
+    await page.goto(homePath);
+    await expect(page.locator("[data-strava-activity]")).toHaveCount(0);
+    await page.goto(authorPath);
+    await waitForThemeSettled(page);
     const section = page.locator("[data-strava-activity]");
     await expect(section).toBeVisible();
-    await expect(section.getByRole("heading", { name: path === "/" ? "运动记录" : "Activity log" })).toBeVisible();
+    await expect(section.getByRole("heading", { name: authorPath === "/author" ? "运动记录" : "Activity log" })).toBeVisible();
+    await expect(page.locator('.author-atlas-section-nav a[href="#strava"]')).toBeVisible();
+    expect((await readTextContrast(section.locator(".author-strava__card-header h3"))).ratio).toBeGreaterThanOrEqual(4.5);
     await expect(section.locator("iframe")).toHaveCount(2);
     await expect(section.locator('iframe[data-strava-widget="activity"]')).toHaveAttribute("src", /\/latest-rides\//);
     await expect(section.locator('iframe[data-strava-widget="summary"]')).toHaveAttribute("src", /\/activity-summary\//);
@@ -183,8 +189,6 @@ test("home keeps its architectural paper legible in dark mode with header contro
   await waitForThemeSettled(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(".theme-toggle-label")).toHaveText("深色");
-  const stravaCardHeading = await readTextContrast(page.locator(".home-strava__card-header h3"));
-  expect(stravaCardHeading.ratio).toBeGreaterThanOrEqual(4.5);
   const metrics = await page.evaluate(() => {
     const footer = document.querySelector("[data-home-reference-footer]")!;
     return {
