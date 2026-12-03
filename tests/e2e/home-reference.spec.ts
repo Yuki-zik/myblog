@@ -159,8 +159,10 @@ test("Strava widgets and profile link are available on both home editions withou
     const section = page.locator("[data-strava-activity]");
     await expect(section).toBeVisible();
     await expect(section.getByRole("heading", { name: path === "/" ? "运动记录" : "Activity log" })).toBeVisible();
+    await expect(section.locator("iframe")).toHaveCount(2);
     await expect(section.locator('iframe[data-strava-widget="activity"]')).toHaveAttribute("src", /\/latest-rides\//);
     await expect(section.locator('iframe[data-strava-widget="summary"]')).toHaveAttribute("src", /\/activity-summary\//);
+    await expect(section.locator('iframe[data-strava-widget="activity"]')).toHaveAttribute("loading", "lazy");
     await section.locator('iframe[data-strava-widget="activity"]').scrollIntoViewIfNeeded();
     await expect(page.frameLocator('iframe[data-strava-widget="activity"]').getByText("Strava widget")).toBeVisible();
     await expect(section.getByRole("link", { name: /Strava/ })).toHaveAttribute("href", "https://www.strava.com/athletes/117278635");
@@ -181,6 +183,8 @@ test("home keeps its architectural paper legible in dark mode with header contro
   await waitForThemeSettled(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(".theme-toggle-label")).toHaveText("深色");
+  const stravaCardHeading = await readTextContrast(page.locator(".home-strava__card-header h3"));
+  expect(stravaCardHeading.ratio).toBeGreaterThanOrEqual(4.5);
   const metrics = await page.evaluate(() => {
     const footer = document.querySelector("[data-home-reference-footer]")!;
     return {
