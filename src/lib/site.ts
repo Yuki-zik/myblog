@@ -2,6 +2,13 @@ export const SITE_NAME = "A-Znk的blog";
 export const SITE_ALTERNATE_NAMES = ["A-Znk Blog", "A-Znk的博客"];
 export const SITE_DESCRIPTION = "A-Znk 的个人博客，记录大模型系统、模型安全、Agent 工程和 AI Coding 实践，分享技术笔记与研究论文。";
 
+const stravaWidgetBase = "https://www.strava.com/athletes/117278635";
+const stravaWidgetShareId = "75f792904216152252a724056bcaa84d9d9a3970";
+export const STRAVA_WIDGETS = {
+  activity: `${stravaWidgetBase}/latest-rides/${stravaWidgetShareId}`,
+  summary: `${stravaWidgetBase}/activity-summary/${stravaWidgetShareId}`
+};
+
 export interface SiteAuthorProfile {
   id: string;
   name: string;
@@ -174,6 +181,12 @@ export const SITE_AUTHOR_PROFILE: SiteAuthorProfile = {
         source: "zhihu",
         key: "A-Znk"
       }
+    },
+    {
+      id: "strava",
+      label: "Strava",
+      href: "https://www.strava.com/athletes/117278635",
+      description: "A - Znk"
     }
   ],
   currentFocus: [

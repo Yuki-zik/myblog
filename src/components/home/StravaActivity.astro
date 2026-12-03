@@ -1,0 +1,71 @@
+---
+import { createTranslator, getLocale } from "../../lib/i18n/index";
+import { SITE_AUTHOR_PROFILE, STRAVA_WIDGETS } from "../../lib/site";
+import StravaIcon from "../ui/StravaIcon.astro";
+
+const t = createTranslator(getLocale(Astro.url.pathname));
+const strava = SITE_AUTHOR_PROFILE.socialNetworks?.find((network) => network.id === "strava");
+---
+
+{strava && (
+  <section class="home-strava" id="strava" data-strava-activity>
+    <div class="home-reference-section-head mb-6 flex items-center justify-between gap-4 border-b border-b-(--border-default) pb-4">
+      <h2><span class="home-reference-section-index" aria-hidden="true">04</span>{t("运动记录")}</h2>
+      <a href={strava.href} target="_blank" rel="noreferrer noopener" class="home-reference-section-link">
+        {t("在 Strava 查看")}
+      </a>
+    </div>
+
+    <div class="home-strava__layout">
+      <div class="home-strava__summary">
+        <div class="home-strava__brand"><StravaIcon class="size-[1.125rem] text-[#fc4c02]" /><span>Strava</span></div>
+        <h3>{t("每周运动")}</h3>
+        <p>{t("近期记录与每周汇总由 Strava 自动更新，内容跟随默认运动项目。")}</p>
+        <iframe
+          class="home-strava__frame home-strava__frame--summary"
+          src={STRAVA_WIDGETS.summary}
+          title={t("Strava 每周运动汇总")}
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          data-strava-widget="summary"
+        ></iframe>
+      </div>
+      <div class="home-strava__recent">
+        <h3>{t("近期运动")}</h3>
+        <iframe
+          class="home-strava__frame home-strava__frame--activity"
+          src={STRAVA_WIDGETS.activity}
+          title={t("Strava 近期运动记录")}
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          data-strava-widget="activity"
+        ></iframe>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .home-strava { width: min(100%, 900px); margin-inline: auto; }
+  .home-strava__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    gap: clamp(2rem, 5vw, 5rem);
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    border: 1px solid var(--border-default);
+    background: var(--surface-primary);
+  }
+
+  .home-strava__summary, .home-strava__recent { min-width: 0; }
+  .home-strava__brand { display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary); font-weight: 700; }
+  .home-strava h3 { margin: 1.25rem 0 0.5rem; color: var(--text-primary); font-size: 1.2rem; }
+  .home-strava__recent h3 { margin-top: 0; }
+  .home-strava p { max-width: 28rem; margin: 0 0 1.5rem; color: var(--text-secondary); line-height: 1.7; }
+  .home-strava__frame { display: block; width: min(100%, 300px); border: 0; background: #fff; }
+  .home-strava__frame--summary { height: 160px; }
+  .home-strava__frame--activity { height: 454px; }
+
+  @media (max-width: 720px) {
+    .home-strava__layout { grid-template-columns: 1fr; gap: 2rem; }
+  }
+</style>

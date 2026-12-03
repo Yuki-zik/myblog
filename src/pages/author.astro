@@ -16,6 +16,7 @@ import PostCard from "../components/post/PostCard.astro";
 import EditorialFigure from "../components/media/EditorialFigure.astro";
 import ImageViewer from "../components/media/ImageViewer.astro";
 import PaperFigure from "../components/papers/PaperFigure.astro";
+import StravaIcon from "../components/ui/StravaIcon.astro";
 import { SITE_AUTHOR_PROFILE as SOURCE_SITE_AUTHOR_PROFILE } from "../lib/site";
 import { researchFigures } from "../lib/media/editorialFigures";
 import { resolvePostAuthor } from "../lib/posts/author";
@@ -334,7 +335,9 @@ const structuredData = site
                   class="author-social-symbol inline-flex min-h-10 min-w-10 items-center justify-center rounded-[2px] px-2 py-[0.2rem] font-display text-[0.9rem] font-bold tracking-[0.04em]"
                   aria-hidden="true"
                 >
-                  {network.id === "telegram"
+                  {network.id === "strava"
+                    ? <StravaIcon class="h-5 w-5" />
+                    : network.id === "telegram"
                     ? "TG"
                     : network.id === "github"
                       ? "GH"
@@ -350,16 +353,18 @@ const structuredData = site
                   ) : null}
                 </span>
 
-                <span class="author-social-stat grid justify-items-end gap-[0.08rem] text-right">
-                  <strong class="font-display text-[clamp(1.2rem,1.4vw,1.6rem)] leading-none" data-social-count>
-                    {network.statValue !== undefined ? network.statValue : network.statValueFallback ?? "--"}
-                  </strong>
-                  {network.statLabel ? (
-                    <span class="text-sm" data-social-label>
-                      {network.statLabel}
-                    </span>
-                  ) : null}
-                </span>
+                {network.statValue !== undefined || network.statValueFallback || network.substats ? (
+                  <span class="author-social-stat grid justify-items-end gap-[0.08rem] text-right">
+                    <strong class="font-display text-[clamp(1.2rem,1.4vw,1.6rem)] leading-none" data-social-count>
+                      {network.statValue !== undefined ? network.statValue : network.statValueFallback ?? "--"}
+                    </strong>
+                    {network.statLabel ? (
+                      <span class="text-sm" data-social-label>
+                        {network.statLabel}
+                      </span>
+                    ) : null}
+                  </span>
+                ) : null}
               </a>
             ))}
           </div>

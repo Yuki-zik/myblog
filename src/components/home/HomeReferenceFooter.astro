@@ -8,11 +8,12 @@ const SITE_AUTHOR_PROFILE = localizeData(SOURCE_SITE_AUTHOR_PROFILE, locale);
 const SITE_NAME = localizeData(SOURCE_SITE_NAME, locale);
 
 import { SITE_AUTHOR_PROFILE as SOURCE_SITE_AUTHOR_PROFILE, SITE_NAME as SOURCE_SITE_NAME } from "../../lib/site";
+import StravaIcon from "../ui/StravaIcon.astro";
 
 type HomeFooterLink = {
   href: string;
   label: string;
-  kind: "github" | "mail" | "telegram" | "zhihu" | "xiaohongshu";
+  kind: "github" | "mail" | "telegram" | "zhihu" | "xiaohongshu" | "strava";
 };
 
 interface Props {
@@ -63,7 +64,14 @@ const footerLinks = [
           label: t("小红书"),
           kind: "xiaohongshu"
         }
-      : null
+      : null,
+  socialNetworkById.get("strava")
+    ? {
+        href: socialNetworkById.get("strava")!.href,
+        label: "Strava",
+        kind: "strava"
+      }
+    : null
 ] as Array<HomeFooterLink | null>;
 
 const visibleLinks = footerLinks.filter(Boolean) as HomeFooterLink[];
@@ -116,6 +124,8 @@ const visibleLinks = footerLinks.filter(Boolean) as HomeFooterLink[];
               <svg class="h-4 w-4" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M21.2 4.3 3.8 11.1c-1 .4-1 1.8.1 2.1l4.2 1.3 1.6 5.1c.3 1 1.6 1.2 2.2.4l2.4-3 4.7 3.4c.8.6 1.9.1 2.1-.9l2.2-13.8c.2-1-.8-1.8-1.8-1.4ZM9.3 13.8l8.9-5.9-6.9 6.9-.3 3.2-1.7-4.2Z" />
               </svg>
+            ) : link.kind === "strava" ? (
+              <StravaIcon class="h-4 w-4" />
             ) : link.kind === "zhihu" ? (
               <span class="home-reference-footer__social-text font-(family-name:--font-ui) text-[0.875rem] font-bold">{t("知")}</span>
             ) : (

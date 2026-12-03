@@ -137,6 +137,23 @@ test.beforeEach(async ({ page }) => {
   await mockSubstats(page);
 });
 
+test("Strava widgets and profile link are available on both home editions without mobile overflow", async ({ page }) => {
+  await page.route("https://www.strava.com/athletes/117278635/**", (route) =>
+    route.fulfill({ status: 200, contentType: "text/html", body: "<p>Strava widget</p>" }),
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/", "/en"]) {
+    await page.goto(path);
+    const section = page.locator("[data-strava-activity]");
+    await expect(section).toBeVisible();
+    await expect(section.getByRole("heading", { name: path === "/" ? "运动记录" : "Activity log" })).toBeVisible();
+    await expect(section.locator('iframe[data-strava-widget="activity"]')).toHaveAttribute("src", /\/latest-rides\//);
+    await expect(section.locator('iframe[data-strava-widget="summary"]')).toHaveAttribute("src", /\/activity-summary\//);
+    await expect(section.getByRole("link", { name: /Strava/ })).toHaveAttribute("href", "https://www.strava.com/athletes/117278635");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  }
+});
+
 test("home keeps its architectural paper legible in dark mode with header controls intact", async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem("theme-preference", "dark"));
   await page.setViewportSize({ width: 1440, height: 960 });
@@ -144,6 +161,9 @@ test("home keeps its architectural paper legible in dark mode with header contro
   await expect(
     page.locator('[data-home-reference-footer] a[aria-label="Telegram"]'),
   ).toHaveAttribute("href", "https://t.me/A_Zn_k");
+  const strava = page.locator('[data-home-reference-footer] a[aria-label="Strava"]');
+  await expect(strava).toHaveAttribute("href", "https://www.strava.com/athletes/117278635");
+  await expect(strava.locator("svg")).toHaveCount(1);
   await waitForThemeSettled(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(".theme-toggle-label")).toHaveText("深色");

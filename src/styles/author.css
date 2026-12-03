@@ -50,6 +50,10 @@
   color: color-mix(in srgb, #1677ff 78%, var(--foreground-strong) 22%);
 }
 
+.author-social-card--strava .author-social-symbol {
+  color: color-mix(in srgb, #fc4c02 82%, var(--foreground-strong) 18%);
+}
+
 .author-social-name {
   color: var(--foreground-strong);
 }

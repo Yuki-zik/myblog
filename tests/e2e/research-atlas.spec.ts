@@ -30,7 +30,11 @@ for (const width of [1440, 390]) {
     await expect(page.locator(".author-atlas-practice .discover-stream-item")).toHaveCount(4);
     await expect(page.locator(".author-atlas-focus .discover-mini-card")).toHaveCount(2);
     await expect(page.locator(".author-post-grid .post-card").first()).toBeVisible();
-    await expect(page.locator(".author-social-card")).toHaveCount(4);
+    await expect(page.locator(".author-social-card")).toHaveCount(5);
+    const strava = page.locator(".author-social-card--strava");
+    await expect(strava).toHaveAttribute("href", "https://www.strava.com/athletes/117278635");
+    await expect(strava.locator(".author-social-symbol svg")).toHaveCount(1);
+    await expect(strava.locator("[data-social-count]")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   });
 }
