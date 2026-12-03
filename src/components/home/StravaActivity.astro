@@ -16,30 +16,35 @@ const strava = SITE_AUTHOR_PROFILE.socialNetworks?.find((network) => network.id 
       </a>
     </div>
 
-    <div class="home-strava__layout">
-      <div class="home-strava__summary">
+    <div class="home-strava__sheet">
+      <div class="home-strava__sheet-header">
         <div class="home-strava__brand"><StravaIcon class="size-[1.125rem] text-[#fc4c02]" /><span>Strava</span></div>
-        <h3>{t("每周运动")}</h3>
-        <p>{t("近期记录与每周汇总由 Strava 自动更新，内容跟随默认运动项目。")}</p>
-        <iframe
-          class="home-strava__frame home-strava__frame--summary"
-          src={STRAVA_WIDGETS.summary}
-          title={t("Strava 每周运动汇总")}
-          loading="lazy"
-          referrerpolicy="no-referrer"
-          data-strava-widget="summary"
-        ></iframe>
+        <span class="home-strava__sheet-label">ACTIVITY LOG</span>
       </div>
-      <div class="home-strava__recent">
-        <h3>{t("近期运动")}</h3>
-        <iframe
-          class="home-strava__frame home-strava__frame--activity"
-          src={STRAVA_WIDGETS.activity}
-          title={t("Strava 近期运动记录")}
-          loading="lazy"
-          referrerpolicy="no-referrer"
-          data-strava-widget="activity"
-        ></iframe>
+      <div class="home-strava__layout">
+        <div class="home-strava__recent">
+          <h3>{t("近期运动")}</h3>
+          <iframe
+            class="home-strava__frame home-strava__frame--activity"
+            src={STRAVA_WIDGETS.activity}
+            title={t("Strava 近期运动记录")}
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            data-strava-widget="activity"
+          ></iframe>
+        </div>
+        <div class="home-strava__summary">
+          <h3>{t("每周运动")}</h3>
+          <iframe
+            class="home-strava__frame home-strava__frame--summary"
+            src={STRAVA_WIDGETS.summary}
+            title={t("Strava 每周运动汇总")}
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            data-strava-widget="summary"
+          ></iframe>
+          <p>{t("近期记录与每周汇总由 Strava 自动更新，内容跟随默认运动项目。")}</p>
+        </div>
       </div>
     </div>
   </section>
@@ -47,25 +52,45 @@ const strava = SITE_AUTHOR_PROFILE.socialNetworks?.find((network) => network.id 
 
 <style>
   .home-strava { width: min(100%, 900px); margin-inline: auto; }
+  .home-strava__sheet {
+    max-width: 700px;
+    margin-inline: auto;
+    color: #242424;
+    background: #fff;
+    box-shadow: 0 22px 48px -32px color-mix(in srgb, var(--shadow-tint) 55%, transparent);
+  }
+  .home-strava__sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.4rem;
+    border-bottom: 1px solid #e9e9e9;
+  }
   .home-strava__layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
-    gap: clamp(2rem, 5vw, 5rem);
-    padding: clamp(1.25rem, 3vw, 2.25rem);
-    border: 1px solid var(--border-default);
-    background: var(--surface-primary);
+    grid-template-columns: repeat(2, minmax(0, 300px));
+    justify-content: center;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    padding: 1.4rem;
   }
 
   .home-strava__summary, .home-strava__recent { min-width: 0; }
-  .home-strava__brand { display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary); font-weight: 700; }
-  .home-strava h3 { margin: 1.25rem 0 0.5rem; color: var(--text-primary); font-size: 1.2rem; }
-  .home-strava__recent h3 { margin-top: 0; }
-  .home-strava p { max-width: 28rem; margin: 0 0 1.5rem; color: var(--text-secondary); line-height: 1.7; }
-  .home-strava__frame { display: block; width: min(100%, 300px); border: 0; background: #fff; }
+  .home-strava__summary { align-self: center; }
+  .home-strava__brand { display: flex; align-items: center; gap: 0.5rem; color: #242424; font-weight: 700; }
+  .home-strava__sheet-label { color: #666; font: 0.7rem/1.4 var(--font-ui); letter-spacing: 0.08em; }
+  .home-strava h3 { margin: 0 0 0.65rem; color: #242424; font-size: 1rem; }
+  .home-strava p { margin: 1rem 0 0; color: #62626b; font-size: 0.875rem; line-height: 1.7; }
+  .home-strava__frame {
+    display: block;
+    width: min(100%, 300px);
+    border: 0;
+    background: #fff;
+  }
   .home-strava__frame--summary { height: 160px; }
   .home-strava__frame--activity { height: 454px; }
 
   @media (max-width: 720px) {
-    .home-strava__layout { grid-template-columns: 1fr; gap: 2rem; }
+    .home-strava__layout { grid-template-columns: minmax(0, 300px); gap: 2.25rem; }
   }
 </style>

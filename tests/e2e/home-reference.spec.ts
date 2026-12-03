@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { waitForEntranceAnimations } from "./helpers/page-state";
 
 async function waitForThemeSettled(page: Page) {
@@ -138,6 +139,17 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("Strava widgets and profile link are available on both home editions without mobile overflow", async ({ page }) => {
+  const config = JSON.parse(readFileSync("vercel.json", "utf8")) as {
+    headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+  };
+  const csp = config.headers.find((rule) => rule.source === "/(.*)")?.headers
+    .find((header) => header.key === "Content-Security-Policy")?.value;
+  expect(csp).toBeTruthy();
+  await page.route("http://127.0.0.1:4173/**", async (route) => {
+    if (route.request().resourceType() !== "document") return route.continue();
+    const response = await route.fetch();
+    return route.fulfill({ response, headers: { ...response.headers(), "content-security-policy": csp! } });
+  });
   await page.route("https://www.strava.com/athletes/117278635/**", (route) =>
     route.fulfill({ status: 200, contentType: "text/html", body: "<p>Strava widget</p>" }),
   );
@@ -149,6 +161,8 @@ test("Strava widgets and profile link are available on both home editions withou
     await expect(section.getByRole("heading", { name: path === "/" ? "运动记录" : "Activity log" })).toBeVisible();
     await expect(section.locator('iframe[data-strava-widget="activity"]')).toHaveAttribute("src", /\/latest-rides\//);
     await expect(section.locator('iframe[data-strava-widget="summary"]')).toHaveAttribute("src", /\/activity-summary\//);
+    await section.locator('iframe[data-strava-widget="activity"]').scrollIntoViewIfNeeded();
+    await expect(page.frameLocator('iframe[data-strava-widget="activity"]').getByText("Strava widget")).toBeVisible();
     await expect(section.getByRole("link", { name: /Strava/ })).toHaveAttribute("href", "https://www.strava.com/athletes/117278635");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   }

@@ -30,6 +30,7 @@ describe("deployment security headers", () => {
       "'self'", "data:", "https://fonts.gstatic.com"
     ]);
     expect(directives.get("script-src")).toEqual(["'self'", "'unsafe-inline'"]);
+    expect(directives.get("frame-src")).toEqual(["'self'", "https://www.strava.com"]);
     expect(directives.get("connect-src")).toEqual([
       "'self'", "https://api.swo.moe", "https://a-znk.com", "https://waline.example",
       "https://comments.example.com", "https://*.vercel.app"
