@@ -1,0 +1,33 @@
+---
+import { getLocale } from "../../lib/i18n/index";
+
+const en = getLocale(Astro.url.pathname) === "en";
+const title = "SteerPrint: Steering-Vector-Guided Fingerprints for Black-Box LVLM Ownership Verification";
+---
+
+<article class="steerprint-acceptance" data-steerprint-acceptance>
+  <p class="steerprint-acceptance__status">ICLR 2027 · {en ? "Accepted" : "已录用"}</p>
+  <h3><a href="https://openreview.net/forum?id=FBSpbYyrGE">{title}</a></h3>
+  <p>{en
+    ? "First-author work on tracing the provenance of vision-language models using black-box visual fingerprints."
+    : "第一作者工作：通过黑盒视觉指纹验证视觉语言模型的来源。"}</p>
+</article>
+
+<style>
+  .steerprint-acceptance {
+    border-inline-start: 2px solid currentColor;
+    margin-block: 1rem 2rem;
+    padding: .25rem 1rem;
+  }
+  .steerprint-acceptance h3,
+  .steerprint-acceptance p {
+    margin: .3rem 0;
+  }
+  .steerprint-acceptance__status {
+    font-size: .85rem;
+    font-weight: 650;
+  }
+  .steerprint-acceptance h3 {
+    overflow-wrap: anywhere;
+  }
+</style>

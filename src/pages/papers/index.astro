@@ -1,4 +1,5 @@
 ---
+import SteerPrintAcceptance from "../../components/papers/SteerPrintAcceptance.astro";
 import { getLocale, createTranslator, localizePath } from "../../lib/i18n/index";
 import { createPageLocalizer, collectionReader } from "../../lib/i18n/content";
 const locale = getLocale(Astro.url.pathname);
@@ -87,6 +88,7 @@ const resourceLabels = {
     </DrawingPageHeader>
 
     <section class="discover-section">
+      <SteerPrintAcceptance />
       <div class="paper-year-list" data-ux-stagger>
         {paperGroups.map((group) => (
           <section class="paper-year-group" data-paper-year={group.year} data-ux-reveal="fade-up">

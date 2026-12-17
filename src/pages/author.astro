@@ -1,4 +1,5 @@
 ---
+import SteerPrintAcceptance from "../components/papers/SteerPrintAcceptance.astro";
 import { getLocale, createTranslator, localizePath, localizeData } from "../lib/i18n/index";
 import { createPageLocalizer, collectionReader } from "../lib/i18n/content";
 const locale = getLocale(Astro.url.pathname);
@@ -219,6 +220,7 @@ const structuredData = site
         description={t("已发表与已接收的论文，及其问题、方法与实验记录。")}
         countLabel={String(selectedPapers.length).padStart(2, "0") + " papers"}
       />
+      <SteerPrintAcceptance />
       <div class="author-atlas-publications__list" data-ux-stagger>
         {selectedPapers.map((paper, index) => (
           <article class="author-atlas-publication" data-ux-reveal="fade-up">
